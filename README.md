@@ -10,8 +10,8 @@ I'm a Salesforce Solution Engineer who loves solving complex problems and helpin
 
 <!--TH_Stats:start-->
 
-<a href="https://www.salesforce.com/trailblazer/john-salesforce#gh-light-mode-only"><img alt="Trailhead-Stats-Light" src="images/TScard-light.png#gh-light-mode-only" width="840"></a>
-<a href="https://www.salesforce.com/trailblazer/john-salesforce#gh-dark-mode-only"><img alt="Trailhead-Stats-Dark" src="images/TScard-dark.png#gh-dark-mode-only" width="840"></a>
+<a href="https://www.salesforce.com/trailblazer/john-salesforce#gh-light-mode-only"><img alt="Trailhead Stats (Light)" src="images/TScard-light.svg#gh-light-mode-only" width="100%"></a>
+<a href="https://www.salesforce.com/trailblazer/john-salesforce#gh-dark-mode-only"><img alt="Trailhead Stats (Dark)" src="images/TScard-dark.svg#gh-dark-mode-only" width="100%"></a>
 
 <!--TH_Stats:end-->
 

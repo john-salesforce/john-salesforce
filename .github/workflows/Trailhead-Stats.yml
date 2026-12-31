@@ -3,7 +3,7 @@ name: Update Trailhead Stats
 on:
   schedule:
     - cron: '0 */8 * * *' # Every 8 hours
-  workflow_dispatch: # Manual run (useful after a repo rename)
+  workflow_dispatch: # Manual run
 
 jobs:
   update-stats:
@@ -12,17 +12,45 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - uses: nabondance/Trailhead-Stats@v3
+        uses: actions/checkout@v7
+
+      - name: Fetch Trailhead stats JSON
+        id: trailhead
+        uses: nabondance/Trailhead-Stats@v3
         with:
           # Trailblazer slug: https://www.salesforce.com/trailblazer/john-salesforce
           # Independent of this GitHub repository name.
           trailhead-username: 'john-salesforce'
-          display-type: 'card'
-          display-file: 'README.md'
-          show-skill: 'hidden'
-          show-certification: 'detail'
-          show-superbadge: 'number'
-          show-event-badge: 'number'
-          show-stamp: 'number'
-          show-badge-latest: 'visible'
+          display-type: 'output'
+
+      - name: Render custom Trailhead SVG cards
+        env:
+          TH_USERNAME: ${{ fromJSON(steps.trailhead.outputs.stats).username }}
+          TH_RANK: ${{ fromJSON(steps.trailhead.outputs.stats).rank }}
+          TH_POINTS: ${{ fromJSON(steps.trailhead.outputs.stats).points }}
+          TH_TRAILS: ${{ fromJSON(steps.trailhead.outputs.stats).trails }}
+          TH_AGENTBLAZER: ${{ toJSON(fromJSON(steps.trailhead.outputs.stats).agentblazer) }}
+          TH_BADGES_COUNT: ${{ fromJSON(steps.trailhead.outputs.stats).badges.count }}
+          TH_BADGES_LATEST: ${{ fromJSON(steps.trailhead.outputs.stats).badges.latest }}
+          TH_SUPERBADGES_COUNT: ${{ fromJSON(steps.trailhead.outputs.stats).superbadges.count }}
+          TH_SUPERBADGES_LATEST: ${{ fromJSON(steps.trailhead.outputs.stats).superbadges.latest }}
+          TH_EVENT_BADGES_COUNT: ${{ fromJSON(steps.trailhead.outputs.stats).eventBadges.count }}
+          TH_EVENT_BADGES_LATEST: ${{ fromJSON(steps.trailhead.outputs.stats).eventBadges.latest }}
+          TH_STAMPS_COUNT: ${{ fromJSON(steps.trailhead.outputs.stats).stamps.count }}
+          TH_STAMPS_LATEST: ${{ fromJSON(steps.trailhead.outputs.stats).stamps.latest }}
+          TH_STAMPS_LATEST_DATE: ${{ fromJSON(steps.trailhead.outputs.stats).stamps.items[0].eventDate }}
+          TH_CERTS_COUNT: ${{ fromJSON(steps.trailhead.outputs.stats).certifications.count }}
+          TH_CERTS_LATEST: ${{ fromJSON(steps.trailhead.outputs.stats).certifications.latest }}
+          TH_CERTS_ITEMS: ${{ toJSON(fromJSON(steps.trailhead.outputs.stats).certifications.items) }}
+          TH_SKILLS: ${{ toJSON(fromJSON(steps.trailhead.outputs.stats).skills) }}
+        run: python3 scripts/render_trailhead_card.py --out-dir images
+
+      - name: Commit updated cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/TScard-dark.svg images/TScard-light.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Trailhead Stats cards"
+            git push
+          fi
