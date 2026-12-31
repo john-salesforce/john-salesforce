@@ -167,7 +167,8 @@ def fmt_date(raw: str | None) -> str:
     if not raw:
         return ""
     raw = raw.strip()
-    parts = raw.split("-")
+    date_part = raw.split("T", 1)[0]
+    parts = date_part.split("-")
     if len(parts) == 3 and all(p.isdigit() for p in parts):
         try:
             dt = datetime(int(parts[0]), int(parts[1]), int(parts[2]))
@@ -175,6 +176,22 @@ def fmt_date(raw: str | None) -> str:
         except ValueError:
             pass
     return raw
+
+
+def clean_cert_title(title: str | None) -> str:
+    t = (title or "").strip()
+    for prefix in ("Salesforce Certified ", "Salesforce "):
+        if t.startswith(prefix) and len(t) > len(prefix):
+            return t[len(prefix) :].strip()
+    return t
+
+
+def clean_superbadge_title(title: str | None) -> str:
+    t = (title or "").strip()
+    for prefix in ("Superbadge: ", "Superbadge - "):
+        if t.startswith(prefix) and len(t) > len(prefix):
+            return t[len(prefix) :].strip()
+    return t
 
 
 def truncate(text: str, max_chars: int) -> str:
@@ -562,15 +579,15 @@ def render_svg(stats: dict[str, Any], theme_name: str) -> str:
         f'font-size="{T_CAPTION}" font-weight="600" letter-spacing="1.0" fill="{t["accent_cyan"]}">'
         f'{esc(cert_meta)}</text>'
     )
-    spot_title = truncate(latest_cert_title or "Salesforce Certified", 34)
+    spot_title = truncate(clean_cert_title(latest_cert_title) or "Salesforce Certified", 36)
     body_els.append(
         f'<text x="{left_x}" y="{spot_y + 64}" font-family="{FONT_STACK}" '
         f'font-size="{T_HEADING}" font-weight="600" letter-spacing="-0.2" fill="{t["text_primary"]}">'
         f'{esc(spot_title)}</text>'
     )
-    latest_sb = superbadges.get("latest")
+    latest_sb = clean_superbadge_title(superbadges.get("latest"))
     sb_line = (
-        f"Latest superbadge: {truncate(latest_sb, 34)}"
+        f"Latest superbadge: {truncate(latest_sb, 38)}"
         if latest_sb
         else f"{fmt_int(superbadges.get('count', 0))} superbadges earned"
     )
@@ -647,7 +664,7 @@ def render_svg(stats: dict[str, Any], theme_name: str) -> str:
             p_x = tx + tile_w - 16 - p_w
             p_y = ty + (cert_tile_h - p_h) // 2
 
-            lines = wrap_two_lines(cert.get("title") or "", 33)
+            lines = wrap_two_lines(clean_cert_title(cert.get("title")), 33)
             if len(lines) == 1:
                 title_svg = (
                     f'<text x="{tx + 24}" y="{ty + 36}" font-family="{FONT_STACK}" '
