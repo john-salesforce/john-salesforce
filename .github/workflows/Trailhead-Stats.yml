@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - uses: nabondance/Trailhead-Stats@v2.0.0
+      - uses: nabondance/Trailhead-Stats@v3
         with:
           # Trailblazer slug: https://www.salesforce.com/trailblazer/john-salesforce
           # Independent of this GitHub repository name.
